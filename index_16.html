@@ -1,0 +1,2478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEYRA Marketplace — Multi-Vendor Online Store</title>
+
+  <!-- Brand Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Cpath d='M18 18L32 48L46 18H38.5L32 33L25.5 18H18Z' fill='%23FFFFFF'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%232563EB'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Manrope & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Razorpay Checkout SDK (Works when Razorpay Key ID is added in Admin) -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #FFFFFF;
+      --bg-secondary: #F5F6F8;
+      --primary: #111827;
+      --primary-soft: #1F2937;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-tint: #EFF6FF;
+      --text-body: #374151;
+      --text-muted: #6B7280;
+      --card-bg: #FFFFFF;
+      --border: #E5E7EB;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.05);
+      --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.06);
+      --shadow-lg: 0 14px 32px rgba(17, 24, 39, 0.09);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-head: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-main);
+      color: var(--text-body);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.55;
+      padding-bottom: 76px;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .font-head {
+      font-family: var(--font-head);
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    button, input, select, textarea { font-family: var(--font-body); }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeSlideUp 0.24s ease-out; }
+
+    /* Top Utility & Role Bar */
+    .top-bar {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 12px;
+      padding: 8px 16px;
+    }
+    .top-bar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .db-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.12);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; }
+    .top-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .top-actions button {
+      background: none;
+      border: none;
+      color: #D1D5DB;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .top-actions button:hover { color: #FFFFFF; }
+
+    /* Header */
+    header.navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-main {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 210px;
+      max-width: 450px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--primary);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-box input:focus {
+      background: #FFFFFF;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .search-box span {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .nav-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+    .pill-btn:hover { background: var(--bg-secondary); }
+    .pill-btn.dark { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+    .pill-btn.blue { background: var(--accent-tint); color: var(--accent); border-color: #BFDBFE; }
+    .count-tag {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .sub-strip {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 8px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sub-strip::-webkit-scrollbar { display: none; }
+    .sub-strip-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      gap: 18px;
+      white-space: nowrap;
+    }
+    .sub-strip button {
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-body);
+      cursor: pointer;
+      padding: 3px 0;
+      border-bottom: 2px solid transparent;
+    }
+    .sub-strip button:hover, .sub-strip button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Layout & Cards */
+    .container { max-width: 1260px; margin: 0 auto; padding: 20px 16px; }
+    .band-gray {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 34px 16px;
+      margin: 22px 0;
+    }
+    .band-inner { max-width: 1260px; margin: 0 auto; }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .sec-head h2 { font-size: 21px; font-weight: 800; }
+    .sec-head p { font-size: 13px; color: var(--text-muted); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s, background-color 0.16s, box-shadow 0.16s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-soft); }
+    .btn-accent { background: var(--accent); color: #FFFFFF; }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-success { background: var(--success); color: #FFFFFF; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-outline { background: #FFFFFF; color: var(--primary); border-color: var(--border); }
+    .btn-outline:hover { background: var(--bg-secondary); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* Large Promotional Banners (Hero Slider + Wide Promo) */
+    .hero-banner {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 34px 28px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (max-width: 820px) {
+      .hero-banner { grid-template-columns: 1fr; padding: 24px 18px; }
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.28);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      color: #93C5FD;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero-banner h1 {
+      color: #FFFFFF;
+      font-size: clamp(25px, 4vw, 40px);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .hero-banner p {
+      color: #D1D5DB;
+      font-size: 14.5px;
+      max-width: 500px;
+      margin-bottom: 18px;
+    }
+    .hero-side-card {
+      background: #FFFFFF;
+      color: var(--primary);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .mega-promo-strip {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 26px 0;
+    }
+    .mega-promo-strip h3 { color: #FFFFFF; font-size: 20px; margin-bottom: 4px; }
+    .mega-promo-strip p { color: #DBEAFE; font-size: 13.5px; }
+
+    /* Product Grid & Cards */
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
+    }
+    .p-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .p-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    .p-stage {
+      height: 200px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--bg-secondary);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .p-stage img, .p-stage svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.28s ease;
+    }
+    .p-card:hover .p-stage img, .p-card:hover .p-stage svg {
+      transform: scale(1.05);
+    }
+    .tag-off {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--accent-tint);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .tag-col {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .wish-circle {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .p-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .seller-tag {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .p-title {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 5px;
+      cursor: pointer;
+      line-height: 1.35;
+    }
+    .p-title:hover { color: var(--accent); }
+    .p-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: auto;
+      margin-bottom: 11px;
+    }
+    .p-now { font-family: var(--font-head); font-size: 18px; font-weight: 800; color: var(--primary); }
+    .p-mrp { font-size: 12.5px; color: var(--text-muted); text-decoration: line-through; }
+    .p-actions { display: flex; gap: 8px; }
+    .p-actions .btn { flex: 1; padding: 8px; font-size: 12.5px; }
+
+    /* Status Badges */
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .st-approved { background: var(--success-bg); color: var(--success); }
+    .st-pending { background: var(--warning-bg); color: var(--warning); }
+    .st-rejected { background: var(--danger-bg); color: var(--danger); }
+    .st-info { background: var(--accent-tint); color: var(--accent); }
+
+    /* Forms, Tabs & Tables */
+    .tab-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+      padding-bottom: 4px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--primary);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .upload-dropzone {
+      border: 2px dashed #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+      background: var(--bg-secondary);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .upload-dropzone:hover { border-color: var(--accent); background: var(--accent-tint); }
+    .upload-preview-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .upload-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+    }
+    .upload-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .kpi-card span { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .kpi-card h3 { font-size: 23px; font-weight: 800; margin-top: 4px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-secondary); color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 840px) { .two-col { grid-template-columns: 1fr; } }
+
+    .pay-box {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .pay-box.selected { border-color: var(--accent); background: var(--accent-tint); }
+    .pay-box-body { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #CBD5E1; }
+    .pay-box.selected .pay-box-body { display: block; }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.22s;
+      z-index: 500;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    footer.footer {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 36px 16px 26px;
+      margin-top: 34px;
+    }
+    .footer-grid {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 22px;
+    }
+    .footer-grid button {
+      display: block;
+      background: none;
+      border: none;
+      color: var(--text-body);
+      font-size: 13px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .footer-grid button:hover { color: var(--accent); }
+
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: none;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 150;
+    }
+    .mobile-nav button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .mobile-nav button.active { color: var(--accent); }
+    @media (max-width: 720px) { .mobile-nav { display: flex; } }
+  </style>
+</head>
+<body>
+
+  <!-- Top Utility Bar -->
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="db-status-pill"><span class="dot-live"></span> <span id="dbModeLabel">Local DB + Cloud Ready</span></span>
+        <span>Multi-Vendor Marketplace &bull; Coupon: <strong>VEYRA10</strong></span>
+      </div>
+      <div class="top-actions">
+        <button onclick="switchView('seller')" style="color:#93C5FD;">🏪 Seller Portal</button>
+        <button onclick="switchView('admin')" style="color:#FDE047;">🛡️ Admin Panel</button>
+        <button onclick="switchView('track')">Track Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header class="navbar">
+    <div class="nav-main">
+      <button class="brand-btn" onclick="switchView('home')">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+          <rect width="64" height="64" rx="16" fill="#111827"/>
+          <path d="M18 19L32 48L46 19H38.5L32 33.5L25.5 19H18Z" fill="#FFFFFF"/>
+          <circle cx="32" cy="15" r="4" fill="#2563EB"/>
+        </svg>
+        <div>
+          <div class="font-head" style="font-size:20px;font-weight:800;line-height:1;">VEYRA</div>
+          <div style="font-size:10px;color:var(--text-muted);font-weight:700;letter-spacing:0.05em;">MARKETPLACE INDIA</div>
+        </div>
+      </button>
+
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchBox" placeholder="Search verified seller products, electronics, fashion..." oninput="onSearch()" />
+      </div>
+
+      <div class="nav-pills">
+        <button class="pill-btn blue" onclick="switchView('seller')">🏪 Sell on Veyra</button>
+        <button class="pill-btn" onclick="switchView('wishlist')">♡ <span class="count-tag" id="wishCnt">0</span></button>
+        <button class="pill-btn dark" onclick="switchView('cart')">🛒 Cart <span class="count-tag" id="cartCnt">0</span></button>
+        <button class="pill-btn" id="custAuthBtn" onclick="openCustomerAccount()">Login</button>
+      </div>
+    </div>
+
+    <div class="sub-strip">
+      <div class="sub-strip-inner">
+        <button id="tab-home" class="active" onclick="switchView('home')">Home</button>
+        <button id="tab-shop" onclick="openCatalog('All')">Marketplace Shop</button>
+        <button onclick="openCatalog('Electronics')">Electronics</button>
+        <button onclick="openCatalog('Fashion')">Fashion</button>
+        <button onclick="openCatalog('Shoes')">Shoes</button>
+        <button onclick="openCatalog('Accessories')">Accessories</button>
+        <button onclick="openCatalog('Digital')">Digital Studio</button>
+        <button id="tab-seller" onclick="switchView('seller')" style="color:var(--accent);">Seller Dashboard</button>
+        <button id="tab-admin" onclick="switchView('admin')" style="color:var(--primary);">Admin Dashboard</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       1. HOMEPAGE (LARGE BANNERS + TRENDING + BEST SELLERS + NEW + OFFERS)
+       =================================================================== -->
+  <main id="view-home" class="view active">
+    <div class="container">
+      <!-- Large Promotional Hero Banner -->
+      <section class="hero-banner">
+        <div>
+          <span class="hero-badge">⚡ INDIA'S MULTI-VENDOR CURATED MARKETPLACE</span>
+          <h1>Shop Direct from Verified Indian Brands &amp; Creators.</h1>
+          <p>Admin-approved quality products, transparent GST billing, Razorpay &amp; UPI instant checkout, and 7-day return protection.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-accent" onclick="openCatalog('All')">Explore Marketplace →</button>
+            <button class="btn" style="background:rgba(255,255,255,0.14);color:#FFFFFF;" onclick="switchView('seller')">Become a Seller</button>
+          </div>
+        </div>
+
+        <div class="hero-side-card">
+          <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px;">FLASH DEAL ENDING IN <span id="heroTimer">04:55:18</span></div>
+          <div style="height:185px;display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="openProductDetail(101)">
+            <div id="heroFeaturedVisual" style="width:100%;height:100%;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;text-align:left;">
+            <div>
+              <strong style="font-size:14px;color:var(--primary);">Veyra Pulse ANC Studio Pods</strong>
+              <div style="font-size:11.5px;color:var(--text-muted);">Sold by: Veyra Official Store</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openProductDetail(101)">₹1,299</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trending Products -->
+      <section style="margin-bottom:28px;">
+        <div class="sec-head">
+          <div>
+            <h2>Trending Products</h2>
+            <p>High-demand verified products across our marketplace</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="openCatalogTag('Trending')">View All</button>
+        </div>
+        <div class="prod-grid" id="gridTrending"></div>
+      </section>
+    </div>
+
+    <!-- Secondary Band: Best Sellers & Mega Promo Banner -->
+    <div class="band-gray">
+      <div class="band-inner">
+        <div class="sec-head">
+          <div>
+            <h2>Best Sellers</h2>
+            <p>Top-rated items approved by our quality team</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="openCatalogTag('Best Seller')">View All</button>
+        </div>
+        <div class="prod-grid" id="gridBest" style="margin-bottom:26px;"></div>
+
+        <!-- Wide Promotional Banner -->
+        <div class="mega-promo-strip">
+          <div>
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">MARKETPLACE FESTIVAL OFFER</span>
+            <h3>Flat ₹200 OFF on Orders Above ₹999 (Code: FLAT200)</h3>
+            <p>Valid across all verified seller stores &bull; Prepaid UPI, Cards, Net Banking &amp; COD supported.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn" style="background:#FFFFFF;color:var(--primary);" onclick="copyPromo('FLAT200')">Copy FLAT200</button>
+            <button class="btn btn-primary" onclick="openCatalog('All')">Shop Deals</button>
+          </div>
+        </div>
+
+        <!-- Special Offers -->
+        <div class="sec-head">
+          <div>
+            <h2>Special Offers</h2>
+            <p>Limited-time price drops &amp; bundle discounts</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="openCatalogTag('Special Offer')">See All</button>
+        </div>
+        <div class="prod-grid" id="gridOffers"></div>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- New Arrivals -->
+      <section>
+        <div class="sec-head">
+          <div>
+            <h2>New Arrivals</h2>
+            <p>Newly approved listings from registered sellers</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="openCatalogTag('New Arrival')">View All</button>
+        </div>
+        <div class="prod-grid" id="gridNew"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================
+       2. MARKETPLACE SHOP & PRODUCT DETAILS
+       =================================================================== -->
+  <section id="view-shop" class="view">
+    <div class="container">
+      <div class="card">
+        <div class="sec-head">
+          <div>
+            <h2 id="shopTitle">Marketplace Catalog</h2>
+            <p id="shopSub">Showing Admin-Approved products from verified sellers</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="selCat" onchange="renderCatalog()" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
+              <option value="All">Category: All</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Shoes">Shoes</option>
+              <option value="Accessories">Accessories</option>
+              <option value="Digital">Digital</option>
+            </select>
+            <select id="selTag" onchange="renderCatalog()" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
+              <option value="All">Collection: All</option>
+              <option value="Trending">Trending</option>
+              <option value="Best Seller">Best Seller</option>
+              <option value="New Arrival">New Arrival</option>
+              <option value="Special Offer">Special Offer</option>
+            </select>
+            <select id="selSort" onchange="renderCatalog()" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
+              <option value="featured">Sort: Featured</option>
+              <option value="lowHigh">Price: Low to High</option>
+              <option value="highLow">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="prod-grid" id="catalogGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-product" class="view">
+    <div class="container">
+      <button class="btn btn-outline btn-sm" onclick="switchView('shop')" style="margin-bottom:12px;">← Back to Shop</button>
+      <div class="card" id="productDetailCard"></div>
+    </div>
+  </section>
+
+  <section id="view-wishlist" class="view">
+    <div class="container">
+      <div class="card">
+        <h2 style="margin-bottom:14px;">Saved Wishlist</h2>
+        <div class="prod-grid" id="wishGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       3. CART, REAL CHECKOUT & PAYMENT GATEWAY (RAZORPAY + UPI + COD)
+       =================================================================== -->
+  <section id="view-cart" class="view">
+    <div class="container">
+      <div class="two-col">
+        <div class="card">
+          <div class="sec-head">
+            <h2>Shopping Cart</h2>
+            <button class="btn btn-outline btn-sm" onclick="switchView('shop')">+ Add Items</button>
+          </div>
+          <div id="cartRows"></div>
+        </div>
+
+        <div class="card" style="height:fit-content;">
+          <h3 style="margin-bottom:12px;">Order Summary</h3>
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <input type="text" id="couponIn" placeholder="Coupon (VEYRA10)" style="flex:1;padding:9px;border:1px solid var(--border);border-radius:8px;text-transform:uppercase;" />
+            <button class="btn btn-primary" onclick="applyPromoCode()">Apply</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Subtotal</span><span id="sumSub">₹0</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Discount</span><span id="sumDisc" style="color:var(--success);">-₹0</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>Delivery</span><span id="sumDel">₹0</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span>GST (18%)</span><span id="sumGst">₹0</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;border-top:1px solid var(--border);padding-top:10px;margin-top:8px;">
+            <span>Total Payable</span><span id="sumTot">₹0</span>
+          </div>
+          <button class="btn btn-accent" style="width:100%;margin-top:14px;padding:12px;" onclick="if(cart.length) switchView('checkout'); else toast('Cart is empty');">Proceed to Checkout →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-checkout" class="view">
+    <div class="container">
+      <div class="two-col">
+        <div>
+          <div class="card">
+            <h3 style="margin-bottom:12px;">1. Customer Delivery Details</h3>
+            <div class="form-grid">
+              <div class="field"><label>Full Name *</label><input type="text" id="cName" placeholder="Customer Name" /></div>
+              <div class="field"><label>Mobile Number *</label><input type="tel" id="cPhone" placeholder="10-digit mobile" /></div>
+              <div class="field"><label>City *</label><input type="text" id="cCity" placeholder="City" /></div>
+              <div class="field"><label>Pincode *</label><input type="text" id="cPin" placeholder="6-digit Pincode" /></div>
+            </div>
+            <div class="field"><label>Full Address *</label><textarea id="cAddr" rows="2" placeholder="House No, Street, Area"></textarea></div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:12px;">2. Payment Gateway Integration</h3>
+
+            <div class="pay-box selected" id="pb-Razorpay" onclick="selectPayMode('Razorpay')">
+              <strong>💳 Razorpay Gateway (UPI, Cards, Net Banking, Wallets)</strong>
+              <p style="font-size:12px;color:var(--text-muted);">Official Razorpay Checkout popup (uses Razorpay Key ID from Admin Settings)</p>
+              <div class="pay-box-body">
+                <p style="font-size:12px;color:var(--accent);">✓ Encrypted PCI-DSS compliant payment session.</p>
+              </div>
+            </div>
+
+            <div class="pay-box" id="pb-UPI" onclick="selectPayMode('UPI')">
+              <strong>📱 Direct UPI Intent (GPay / PhonePe / Paytm)</strong>
+              <p style="font-size:12px;color:var(--text-muted);">Instant app-to-app UPI transfer</p>
+              <div class="pay-box-body">
+                <button type="button" class="btn btn-accent btn-sm" onclick="openUpiIntent()">⚡ Open UPI App Now</button>
+                <input type="text" id="cUtr" placeholder="12-digit UPI UTR Reference (Optional)" style="width:100%;margin-top:8px;padding:8px;border:1px solid var(--border);border-radius:8px;" />
+              </div>
+            </div>
+
+            <div class="pay-box" id="pb-COD" onclick="selectPayMode('COD')">
+              <strong>💵 Cash on Delivery (COD)</strong>
+              <p style="font-size:12px;color:var(--text-muted);">Pay upon doorstep delivery</p>
+              <div class="pay-box-body">
+                <p style="font-size:12px;color:var(--success);">✓ Available for your location.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="height:fit-content;">
+          <h3 style="margin-bottom:12px;">Final Bill &amp; Commission Split</h3>
+          <div id="chkList" style="font-size:13px;margin-bottom:12px;"></div>
+          <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800;border-top:1px solid var(--border);padding-top:10px;">
+            <span>Grand Total</span><span id="chkFinalTotal">₹0</span>
+          </div>
+          <button class="btn btn-success" style="width:100%;margin-top:14px;padding:12px;font-size:14px;" onclick="executeCheckout()">✅ Complete Order &amp; Pay</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       4. CUSTOMER LOGIN / SIGNUP & ORDER HISTORY + RETURNS
+       =================================================================== -->
+  <section id="view-customer" class="view">
+    <div class="container">
+      <div id="custAuthCard" class="card" style="max-width:440px;margin:10px auto;">
+        <div class="tab-row">
+          <button class="tab-btn active" id="cLoginTab" onclick="toggleCustAuth('login')">Customer Login</button>
+          <button class="tab-btn" id="cRegTab" onclick="toggleCustAuth('reg')">New Customer Signup</button>
+        </div>
+        <div id="cLoginPane">
+          <div class="field"><label>Email</label><input type="email" id="clEmail" value="buyer@veyra.in" /></div>
+          <div class="field"><label>Password</label><input type="password" id="clPass" value="123456" /></div>
+          <button class="btn btn-primary" style="width:100%;" onclick="loginCustomer()">Login</button>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:8px;">Demo Buyer: <strong>buyer@veyra.in</strong> / <strong>123456</strong></p>
+        </div>
+        <div id="cRegPane" style="display:none;">
+          <div class="field"><label>Full Name *</label><input type="text" id="crName" /></div>
+          <div class="field"><label>Email *</label><input type="email" id="crEmail" /></div>
+          <div class="field"><label>Mobile *</label><input type="tel" id="crPhone" /></div>
+          <div class="field"><label>Password *</label><input type="password" id="crPass" /></div>
+          <button class="btn btn-primary" style="width:100%;" onclick="registerCustomer()">Create Secure Account</button>
+        </div>
+      </div>
+
+      <div id="custDashCard" class="card" style="display:none;">
+        <div class="sec-head">
+          <div>
+            <h2 id="custDashTitle">My Orders &amp; Returns</h2>
+            <p>Track shipments or initiate a 7-day return &amp; refund</p>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="logoutCustomer()">Logout</button>
+        </div>
+        <div id="custOrdersList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Track Order View -->
+  <section id="view-track" class="view">
+    <div class="container">
+      <div class="card" style="max-width:720px;margin:0 auto;">
+        <h2 style="margin-bottom:10px;">Track Order Status</h2>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <input type="text" id="trackCode" placeholder="Enter Order ID (e.g. VYR-2026-1001)" style="flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;" />
+          <button class="btn btn-primary" onclick="runTrack()">Track</button>
+        </div>
+        <div id="trackDetails"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       5. SELLER DASHBOARD (REGISTRATION, ADD PRODUCTS, UPLOAD IMAGES, ORDERS, EARNINGS)
+       =================================================================== -->
+  <section id="view-seller" class="view">
+    <div class="container">
+      <!-- Seller Auth Box -->
+      <div id="sellerAuthBox" class="card" style="max-width:520px;margin:10px auto;">
+        <div class="tab-row">
+          <button class="tab-btn active" id="sTabLogin" onclick="toggleSellerAuth('login')">Seller Login</button>
+          <button class="tab-btn" id="sTabReg" onclick="toggleSellerAuth('reg')">Seller Registration</button>
+        </div>
+
+        <div id="sellerLoginForm">
+          <h3 style="margin-bottom:10px;">Seller Partner Login</h3>
+          <div class="field"><label>Registered Email</label><input type="email" id="slEmail" value="seller@veyra.in" /></div>
+          <div class="field"><label>Password</label><input type="password" id="slPass" value="123456" /></div>
+          <button class="btn btn-primary" style="width:100%;" onclick="loginSeller()">Access Seller Dashboard</button>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:8px;">Demo Approved Seller: <strong>seller@veyra.in</strong> / <strong>123456</strong></p>
+        </div>
+
+        <div id="sellerRegForm" style="display:none;">
+          <h3 style="margin-bottom:10px;">Register as a Seller on VEYRA</h3>
+          <div class="form-grid">
+            <div class="field"><label>Store / Brand Name *</label><input type="text" id="srStore" placeholder="e.g. UrbanKicks India" /></div>
+            <div class="field"><label>Owner Full Name *</label><input type="text" id="srOwner" placeholder="Your Full Name" /></div>
+            <div class="field"><label>Business Email *</label><input type="email" id="srEmail" placeholder="store@domain.com" /></div>
+            <div class="field"><label>Mobile Number *</label><input type="tel" id="srPhone" placeholder="10-digit mobile" /></div>
+            <div class="field"><label>Payout UPI ID / Bank *</label><input type="text" id="srUpi" placeholder="business@upi" /></div>
+            <div class="field"><label>GSTIN / PAN (Optional)</label><input type="text" id="srGst" placeholder="Optional for small sellers" /></div>
+          </div>
+          <div class="field"><label>Create Password *</label><input type="password" id="srPass" placeholder="Min 6 characters" /></div>
+          <button class="btn btn-accent" style="width:100%;" onclick="registerSeller()">Submit Seller Application</button>
+        </div>
+      </div>
+
+      <!-- Seller Workspace -->
+      <div id="sellerDashboard" style="display:none;">
+        <div class="sec-head">
+          <div>
+            <h2 id="sellerHeaderTitle">Seller Dashboard</h2>
+            <p id="sellerStatusBanner"></p>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="logoutSeller()">Logout Seller</button>
+        </div>
+
+        <!-- Seller Earnings & KPIs -->
+        <div class="kpi-grid" id="sellerKpis"></div>
+
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="switchSellerTab('add', this)">+ Add Product &amp; Upload Images</button>
+          <button class="tab-btn" onclick="switchSellerTab('myprods', this)">My Products</button>
+          <button class="tab-btn" onclick="switchSellerTab('orders', this)">Manage Orders</button>
+          <button class="tab-btn" onclick="switchSellerTab('earnings', this)">View Earnings &amp; Payouts</button>
+        </div>
+
+        <div id="sPane-add"></div>
+        <div id="sPane-myprods" style="display:none;"></div>
+        <div id="sPane-orders" style="display:none;"></div>
+        <div id="sPane-earnings" style="display:none;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       6. ADMIN DASHBOARD (APPROVE SELLERS, APPROVE PRODUCTS, COMMISSION, ANALYTICS, CLOUD DB)
+       =================================================================== -->
+  <section id="view-admin" class="view">
+    <div class="container">
+      <div id="adminLock" class="card" style="max-width:420px;margin:20px auto;text-align:center;">
+        <h2 style="margin-bottom:6px;">🛡️ Marketplace Admin Panel</h2>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Protected Owner Access (Default PIN: <strong>1234</strong>)</p>
+        <input type="password" id="admPinIn" placeholder="Enter PIN" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;text-align:center;font-size:18px;margin-bottom:12px;" />
+        <button class="btn btn-primary" style="width:100%;" onclick="unlockAdmin()">Unlock Admin Dashboard</button>
+      </div>
+
+      <div id="adminPanel" style="display:none;">
+        <div class="sec-head">
+          <div>
+            <h2>Marketplace Admin Control Center</h2>
+            <p>Approve sellers, verify products, set commission rates &amp; connect live database</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="adminUnlocked=false;renderAdmin();">Lock Panel</button>
+        </div>
+
+        <div class="kpi-grid" id="adminKpis"></div>
+
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="switchAdminTab('sellers', this)">Approve Sellers</button>
+          <button class="tab-btn" onclick="switchAdminTab('products', this)">Approve Products</button>
+          <button class="tab-btn" onclick="switchAdminTab('commission', this)">Manage Commission</button>
+          <button class="tab-btn" onclick="switchAdminTab('analytics', this)">Sales Analytics</button>
+          <button class="tab-btn" onclick="switchAdminTab('customers', this)">Manage Customers &amp; Orders</button>
+          <button class="tab-btn" onclick="switchAdminTab('backend', this)" style="border-color:var(--accent);color:var(--accent);">☁️ Connect Real Database (Firebase)</button>
+        </div>
+
+        <div id="aPane-sellers"></div>
+        <div id="aPane-products" style="display:none;"></div>
+        <div id="aPane-commission" style="display:none;"></div>
+        <div id="aPane-analytics" style="display:none;"></div>
+        <div id="aPane-customers" style="display:none;"></div>
+        <div id="aPane-backend" style="display:none;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h4 style="margin-bottom:8px;">VEYRA Marketplace</h4>
+        <p style="font-size:12.5px;color:var(--text-muted);">Multi-vendor e-commerce platform with verified sellers, automated commission split, and real-time order tracking.</p>
+      </div>
+      <div>
+        <h4 style="margin-bottom:8px;">Buyers</h4>
+        <button onclick="switchView('home')">Home</button>
+        <button onclick="openCatalog('All')">Marketplace Shop</button>
+        <button onclick="switchView('cart')">Cart &amp; Checkout</button>
+        <button onclick="switchView('track')">Track Order</button>
+      </div>
+      <div>
+        <h4 style="margin-bottom:8px;">Sellers &amp; Admin</h4>
+        <button onclick="switchView('seller')">Seller Registration &amp; Login</button>
+        <button onclick="switchView('seller')">Seller Earnings Dashboard</button>
+        <button onclick="switchView('admin')">Admin Approval Panel</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Bar -->
+  <nav class="mobile-nav">
+    <button id="m-home" class="active" onclick="switchView('home')"><span>🏠</span>Home</button>
+    <button id="m-shop" onclick="openCatalog('All')"><span>🛍️</span>Shop</button>
+    <button id="m-seller" onclick="switchView('seller')"><span>🏪</span>Seller</button>
+    <button id="m-cart" onclick="switchView('cart')"><span>🛒</span>Cart</button>
+    <button id="m-admin" onclick="switchView('admin')"><span>🛡️</span>Admin</button>
+  </nav>
+
+  <div class="toast" id="toast">Notification</div>
+
+  <script>
+    /* =====================================================================
+       1. SECURITY HELPERS (SHA-256 HASHING + XSS SANITIZATION)
+       ===================================================================== */
+    async function sha256(str) {
+      const buf = new TextEncoder().encode(str);
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    /* =====================================================================
+       2. STUDIO PRODUCT ILLUSTRATIONS (FALLBACK WHEN NO PHOTO UPLOADED)
+       ===================================================================== */
+    function studioArt(type) {
+      if (type === "watch") {
+        return `<svg viewBox="0 0 220 170" fill="none">
+          <rect x="92" y="14" width="36" height="142" rx="10" fill="#1F2937"/>
+          <rect x="74" y="40" width="72" height="90" rx="18" fill="#111827"/>
+          <rect x="80" y="46" width="60" height="78" rx="14" fill="#0F172A" stroke="#2563EB" stroke-width="1.5"/>
+          <text x="110" y="84" text-anchor="middle" fill="#FFFFFF" font-family="Manrope,sans-serif" font-size="16" font-weight="800">09:41</text>
+          <text x="110" y="100" text-anchor="middle" fill="#60A5FA" font-size="8.5" font-weight="700">AMOLED</text>
+        </svg>`;
+      }
+      if (type === "shoes") {
+        return `<svg viewBox="0 0 220 170" fill="none">
+          <path d="M36 116C40 94 64 88 92 84L116 58L144 80C168 84 186 98 188 116H36Z" fill="#F5F6F8" stroke="#CBD5E1" stroke-width="2"/>
+          <path d="M32 116H192V130C192 136 187 140 180 140H44C37 140 32 136 32 130V116Z" fill="#111827"/>
+          <path d="M78 102C102 102 124 94 146 86" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (type === "hoodie") {
+        return `<svg viewBox="0 0 220 170" fill="none">
+          <path d="M76 34C76 20 92 14 110 14C128 14 144 20 144 34L172 72L156 84L144 64V146H76V64L64 84L48 72L76 34Z" fill="#111827"/>
+          <rect x="95" y="72" width="30" height="7" rx="3.5" fill="#2563EB"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 220 170" fill="none">
+        <rect x="66" y="50" width="88" height="84" rx="22" fill="#F5F6F8" stroke="#D1D5DB" stroke-width="2"/>
+        <rect x="78" y="30" width="20" height="54" rx="10" fill="#111827"/>
+        <circle cx="88" cy="42" r="5" fill="#2563EB"/>
+        <rect x="122" y="30" width="20" height="54" rx="10" fill="#111827"/>
+        <circle cx="132" cy="42" r="5" fill="#2563EB"/>
+      </svg>`;
+    }
+
+    /* =====================================================================
+       3. DATABASE LAYER (LOCALSTORAGE + OPTIONAL FIREBASE FIRESTORE SYNC)
+       ===================================================================== */
+    const DEFAULT_SETTINGS = {
+      commissionPercent: 10,
+      gstPercent: 18,
+      freeDeliveryAbove: 499,
+      deliveryCharge: 49,
+      upiId: "veyra@upi",
+      razorpayKey: "",
+      adminPinHash: "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4", // sha256("1234")
+      firebaseConfig: null
+    };
+
+    const DEMO_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92"; // sha256("123456")
+
+    const SEED_SELLERS = [
+      {
+        id: "SEL-101",
+        storeName: "Veyra Official Studio",
+        ownerName: "Mohd Salman",
+        email: "seller@veyra.in",
+        phone: "9876543210",
+        upi: "veyra@upi",
+        gstin: "09AABCV1234F1Z5",
+        passwordHash: DEMO_HASH,
+        status: "Approved", // Pending | Approved | Suspended
+        joinedAt: "2026-12-01"
+      }
+    ];
+
+    const SEED_CUSTOMERS = [
+      {
+        id: "CUST-101",
+        name: "Aarav Sharma",
+        email: "buyer@veyra.in",
+        phone: "9876500001",
+        passwordHash: DEMO_HASH
+      }
+    ];
+
+    const SEED_PRODUCTS = [
+      {
+        id: 101,
+        sellerId: "SEL-101",
+        sellerName: "Veyra Official Studio",
+        name: "Veyra Pulse ANC Studio Pods",
+        category: "Electronics",
+        price: 1299,
+        mrp: 2999,
+        stock: 25,
+        tag: "Trending",
+        status: "Approved", // Pending | Approved | Rejected
+        images: [],
+        art: "earbuds",
+        description: "32dB Hybrid Active Noise Cancellation, 42H playback, quad-mic ENC calling & Type-C fast charge."
+      },
+      {
+        id: 102,
+        sellerId: "SEL-101",
+        sellerName: "Veyra Official Studio",
+        name: "Veyra Horizon AMOLED Smart Watch",
+        category: "Accessories",
+        price: 1899,
+        mrp: 4499,
+        stock: 15,
+        tag: "Best Seller",
+        status: "Approved",
+        images: [],
+        art: "watch",
+        description: "1.96-inch HD AMOLED Always-On Display, Bluetooth calling, SpO2 & heart rate tracking."
+      },
+      {
+        id: 103,
+        sellerId: "SEL-101",
+        sellerName: "Veyra Official Studio",
+        name: "Veyra AeroStride Cushion Runners",
+        category: "Shoes",
+        price: 1199,
+        mrp: 2599,
+        stock: 18,
+        tag: "New Arrival",
+        status: "Approved",
+        images: [],
+        art: "shoes",
+        description: "Breathable knit upper with Air-Cushion EVA sole for running & daily comfort."
+      },
+      {
+        id: 104,
+        sellerId: "SEL-101",
+        sellerName: "Veyra Official Studio",
+        name: "Veyra Heavyweight 340 GSM Hoodie",
+        category: "Fashion",
+        price: 849,
+        mrp: 1799,
+        stock: 30,
+        tag: "Special Offer",
+        status: "Approved",
+        images: [],
+        art: "hoodie",
+        description: "340 GSM 100% combed cotton fleece hoodie with drop-shoulder relaxed streetwear fit."
+      }
+    ];
+
+    const SEED_ORDERS = [
+      {
+        id: "VYR-2026-1001",
+        customerId: "CUST-101",
+        customerName: "Aarav Sharma",
+        customerPhone: "9876500001",
+        address: "42 Gomti Nagar, Lucknow - 226001",
+        items: [
+          {
+            productId: 101,
+            sellerId: "SEL-101",
+            sellerName: "Veyra Official Studio",
+            name: "Veyra Pulse ANC Studio Pods",
+            price: 1299,
+            qty: 1,
+            commissionAmt: 130,
+            sellerNetAmt: 1169
+          }
+        ],
+        subtotal: 1299,
+        discount: 0,
+        gst: 234,
+        delivery: 0,
+        total: 1533,
+        adminCommissionTotal: 130,
+        paymentMethod: "Razorpay (UPI)",
+        paymentStatus: "Paid",
+        orderStatus: "Shipped",
+        returnReason: "",
+        createdAt: "2026-12-14 11:30"
+      }
+    ];
+
+    function loadData(k, def) {
+      try {
+        const v = localStorage.getItem(k);
+        return v ? JSON.parse(v) : JSON.parse(JSON.stringify(def));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(def));
+      }
+    }
+    function saveData(k, val) {
+      localStorage.setItem(k, JSON.stringify(val));
+      syncToFirebaseIfConnected(k, val);
+    }
+
+    let settings = loadData("mp_settings", DEFAULT_SETTINGS);
+    let sellers = loadData("mp_sellers", SEED_SELLERS);
+    let customers = loadData("mp_customers", SEED_CUSTOMERS);
+    let products = loadData("mp_products", SEED_PRODUCTS);
+    let orders = loadData("mp_orders", SEED_ORDERS);
+    let cart = loadData("mp_cart", []);
+    let wishlist = loadData("mp_wish", [102]);
+
+    let activeCustomerId = localStorage.getItem("mp_cust_session") || "";
+    let activeSellerId = localStorage.getItem("mp_seller_session") || "";
+    let adminUnlocked = false;
+    let activeCoupon = "";
+    let selectedPayMode = "Razorpay";
+    let uploadedProductImages = [];
+
+    /* Optional Real-Time Firebase Firestore Cloud Sync */
+    let fbDb = null;
+    async function initFirebaseCloud() {
+      if (!settings.firebaseConfig || !settings.firebaseConfig.apiKey) return;
+      try {
+        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+        const { getFirestore, doc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+        const app = initializeApp(settings.firebaseConfig);
+        fbDb = { db: getFirestore(app), doc, setDoc };
+        document.getElementById("dbModeLabel").textContent = "Firebase Live Cloud Connected";
+
+        ["mp_sellers", "mp_customers", "mp_products", "mp_orders", "mp_settings"].forEach(col => {
+          onSnapshot(doc(fbDb.db, "veyra_marketplace", col), (snap) => {
+            if (snap.exists() && snap.data().payload) {
+              const data = snap.data().payload;
+              localStorage.setItem(col, JSON.stringify(data));
+              if (col === "mp_sellers") sellers = data;
+              if (col === "mp_customers") customers = data;
+              if (col === "mp_products") products = data;
+              if (col === "mp_orders") orders = data;
+              if (col === "mp_settings") settings = data;
+              refreshCurrentView();
+            }
+          });
+        });
+      } catch (err) {
+        console.warn("Firebase init note:", err);
+      }
+    }
+
+    async function syncToFirebaseIfConnected(key, val) {
+      if (!fbDb) return;
+      if (!["mp_sellers", "mp_customers", "mp_products", "mp_orders", "mp_settings"].includes(key)) return;
+      try {
+        await fbDb.setDoc(fbDb.doc(fbDb.db, "veyra_marketplace", key), { payload: val, updatedAt: Date.now() });
+      } catch (e) {
+        console.warn("Cloud write error:", e);
+      }
+    }
+
+    /* =====================================================================
+       4. NAVIGATION & RENDER HELPERS
+       ===================================================================== */
+    function switchView(view) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const el = document.getElementById(`view-${view}`);
+      if (el) el.classList.add("active");
+
+      document.querySelectorAll(".sub-strip button, .mobile-nav button").forEach(b => b.classList.remove("active"));
+      const t1 = document.getElementById(`tab-${view}`);
+      if (t1) t1.classList.add("active");
+      const t2 = document.getElementById(`m-${view}`);
+      if (t2) t2.classList.add("active");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      refreshCurrentView();
+    }
+
+    function refreshCurrentView() {
+      updateTopBadges();
+      if (document.getElementById("view-home").classList.contains("active")) renderHomepage();
+      if (document.getElementById("view-shop").classList.contains("active")) renderCatalog();
+      if (document.getElementById("view-wishlist").classList.contains("active")) renderWishlist();
+      if (document.getElementById("view-cart").classList.contains("active")) renderCart();
+      if (document.getElementById("view-checkout").classList.contains("active")) renderCheckout();
+      if (document.getElementById("view-customer").classList.contains("active")) renderCustomerPortal();
+      if (document.getElementById("view-seller").classList.contains("active")) renderSellerPortal();
+      if (document.getElementById("view-admin").classList.contains("active")) renderAdmin();
+    }
+
+    function updateTopBadges() {
+      document.getElementById("cartCnt").textContent = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("wishCnt").textContent = wishlist.length;
+      const cust = customers.find(c => c.id === activeCustomerId);
+      document.getElementById("custAuthBtn").textContent = cust ? `👤 ${cust.name.split(" ")[0]}` : "Login";
+    }
+
+    function getApprovedProducts() {
+      return products.filter(p => {
+        const seller = sellers.find(s => s.id === p.sellerId);
+        const sellerOk = !seller || seller.status === "Approved";
+        return p.status === "Approved" && sellerOk;
+      });
+    }
+
+    function renderProductVisual(p) {
+      if (p.images && p.images.length > 0) {
+        return `<img src="${p.images[0]}" alt="${esc(p.name)}" loading="lazy" />`;
+      }
+      return studioArt(p.art || "earbuds");
+    }
+
+    function productCard(p) {
+      const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+      const liked = wishlist.includes(p.id);
+      return `
+        <div class="p-card">
+          <div class="p-stage" onclick="openProductDetail(${p.id})">
+            ${renderProductVisual(p)}
+            <span class="tag-off">${off}% OFF</span>
+            ${p.tag ? `<span class="tag-col">${esc(p.tag)}</span>` : ""}
+            <button class="wish-circle" onclick="event.stopPropagation();toggleWishlist(${p.id})">${liked ? "❤️" : "♡"}</button>
+          </div>
+          <div class="p-body">
+            <div class="seller-tag">✓ ${esc(p.sellerName || "Verified Seller")}</div>
+            <div class="p-title" onclick="openProductDetail(${p.id})">${esc(p.name)}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">${esc(p.category)} &bull; ${p.stock > 0 ? p.stock + ' in stock' : 'Out of stock'}</div>
+            <div class="p-price-row">
+              <span class="p-now">₹${p.price.toLocaleString("en-IN")}</span>
+              <span class="p-mrp">₹${p.mrp.toLocaleString("en-IN")}</span>
+            </div>
+            <div class="p-actions">
+              <button class="btn btn-outline" onclick="addCartItem(${p.id})" ${p.stock <= 0 ? "disabled" : ""}>+ Cart</button>
+              <button class="btn btn-primary" onclick="buyNowItem(${p.id})" ${p.stock <= 0 ? "disabled" : ""}>Buy Now</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       5. HOMEPAGE, CATALOG & PRODUCT DETAILS
+       ===================================================================== */
+    function renderHomepage() {
+      const approved = getApprovedProducts();
+      const feat = approved.find(p => p.id === 101) || approved[0];
+      if (feat) document.getElementById("heroFeaturedVisual").innerHTML = renderProductVisual(feat);
+
+      const pick = (tag) => {
+        const list = approved.filter(p => p.tag === tag);
+        return (list.length ? list : approved).slice(0, 4).map(productCard).join("");
+      };
+
+      document.getElementById("gridTrending").innerHTML = pick("Trending");
+      document.getElementById("gridBest").innerHTML = pick("Best Seller");
+      document.getElementById("gridOffers").innerHTML = pick("Special Offer");
+      document.getElementById("gridNew").innerHTML = pick("New Arrival");
+    }
+
+    function openCatalog(cat) {
+      document.getElementById("selCat").value = cat;
+      document.getElementById("selTag").value = "All";
+      switchView("shop");
+    }
+    function openCatalogTag(tag) {
+      document.getElementById("selCat").value = "All";
+      document.getElementById("selTag").value = tag;
+      switchView("shop");
+    }
+    function onSearch() {
+      if (!document.getElementById("view-shop").classList.contains("active")) switchView("shop");
+      else renderCatalog();
+    }
+
+    function renderCatalog() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const cat = document.getElementById("selCat").value;
+      const tag = document.getElementById("selTag").value;
+      const sort = document.getElementById("selSort").value;
+
+      let list = getApprovedProducts().filter(p => {
+        const mq = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || (p.sellerName || "").toLowerCase().includes(q);
+        const mc = cat === "All" || p.category === cat;
+        const mt = tag === "All" || p.tag === tag;
+        return mq && mc && mt;
+      });
+
+      if (sort === "lowHigh") list.sort((a, b) => a.price - b.price);
+      if (sort === "highLow") list.sort((a, b) => b.price - a.price);
+
+      document.getElementById("shopTitle").textContent = cat === "All" ? "Verified Marketplace Catalog" : `${cat} Marketplace`;
+      document.getElementById("catalogGrid").innerHTML = list.length
+        ? list.map(productCard).join("")
+        : `<p style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted);">No approved products found matching your filter.</p>`;
+    }
+
+    function openProductDetail(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const imgs = (p.images && p.images.length) ? p.images : [];
+      document.getElementById("productDetailCard").innerHTML = `
+        <div class="two-col" style="align-items:center;">
+          <div>
+            <div style="height:320px;border:1px solid var(--border);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:20px;background:#FFFFFF;" id="pdMainImg">
+              ${renderProductVisual(p)}
+            </div>
+            ${imgs.length > 1 ? `
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                ${imgs.map((src, i) => `
+                  <img src="${src}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer;" onclick="document.getElementById('pdMainImg').innerHTML='<img src=\\'${src}\\' style=\\'max-height:100%;max-width:100%;object-fit:contain;\\'/>'" />
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+          <div>
+            <span class="status-pill st-info">Sold by: ${esc(p.sellerName)}</span>
+            <h1 style="font-size:26px;margin:10px 0 6px;">${esc(p.name)}</h1>
+            <div style="display:flex;align-items:baseline;gap:10px;margin:12px 0;">
+              <span style="font-size:28px;font-weight:800;color:var(--primary);">₹${p.price.toLocaleString("en-IN")}</span>
+              <span style="font-size:15px;color:var(--text-muted);text-decoration:line-through;">₹${p.mrp.toLocaleString("en-IN")}</span>
+            </div>
+            <p style="margin-bottom:14px;">${esc(p.description)}</p>
+            <p style="font-size:13px;margin-bottom:16px;">Stock Available: <strong>${p.stock} units</strong> &bull; 7-Day Easy Return &amp; Refund</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-outline" onclick="addCartItem(${p.id})" ${p.stock <= 0 ? "disabled" : ""}>Add to Cart</button>
+              <button class="btn btn-accent" onclick="buyNowItem(${p.id})" ${p.stock <= 0 ? "disabled" : ""}>Buy Now →</button>
+            </div>
+          </div>
+        </div>
+      `;
+      switchView("product");
+    }
+
+    function toggleWishlist(id) {
+      wishlist = wishlist.includes(id) ? wishlist.filter(x => x !== id) : [...wishlist, id];
+      saveData("mp_wish", wishlist);
+      refreshCurrentView();
+      toast("Wishlist updated");
+    }
+    function renderWishlist() {
+      const items = wishlist.map(id => products.find(p => p.id === id)).filter(Boolean);
+      document.getElementById("wishGrid").innerHTML = items.length ? items.map(productCard).join("") : `<p style="color:var(--text-muted);">No saved items.</p>`;
+    }
+
+    /* =====================================================================
+       6. CART, REAL CHECKOUT & PAYMENT INTEGRATION
+       ===================================================================== */
+    function addCartItem(id) {
+      const p = products.find(x => x.id === id);
+      if (!p || p.stock <= 0) return toast("Out of stock");
+      const found = cart.find(c => c.id === id);
+      if (found) found.qty = Math.min(p.stock, found.qty + 1);
+      else cart.push({ id, qty: 1 });
+      saveData("mp_cart", cart);
+      updateTopBadges();
+      toast("Added to cart");
+    }
+    function buyNowItem(id) {
+      addCartItem(id);
+      switchView("checkout");
+    }
+    function copyPromo(code) {
+      activeCoupon = code;
+      toast(`Coupon ${code} applied!`);
+    }
+
+    function getCartTotals() {
+      let subtotal = 0;
+      const lines = [];
+      cart.forEach(c => {
+        const p = products.find(x => x.id === c.id);
+        if (p) {
+          subtotal += p.price * c.qty;
+          lines.push({ ...p, qty: c.qty });
+        }
+      });
+      let discount = 0;
+      if (activeCoupon === "VEYRA10" && subtotal >= 299) discount = Math.round(subtotal * 0.10);
+      if (activeCoupon === "FLAT200" && subtotal >= 999) discount = 200;
+      const taxable = Math.max(0, subtotal - discount);
+      const gst = Math.round((taxable * settings.gstPercent) / 100);
+      const delivery = (taxable === 0 || taxable >= settings.freeDeliveryAbove) ? 0 : settings.deliveryCharge;
+      const total = taxable + gst + delivery;
+      return { lines, subtotal, discount, gst, delivery, total };
+    }
+
+    function applyPromoCode() {
+      const c = document.getElementById("couponIn").value.trim().toUpperCase();
+      if (c === "VEYRA10" || c === "FLAT200") {
+        activeCoupon = c;
+        toast(`Coupon ${c} applied!`);
+        renderCart();
+      } else {
+        toast("Try VEYRA10 or FLAT200");
+      }
+    }
+
+    function renderCart() {
+      const { lines, subtotal, discount, gst, delivery, total } = getCartTotals();
+      document.getElementById("cartRows").innerHTML = lines.length ? lines.map(i => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong>${esc(i.name)}</strong>
+            <div style="font-size:12px;color:var(--text-muted);">Seller: ${esc(i.sellerName)} &bull; ₹${i.price} x ${i.qty}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn btn-outline btn-sm" onclick="modQty(${i.id}, -1)">-</button>
+            <strong>${i.qty}</strong>
+            <button class="btn btn-outline btn-sm" onclick="modQty(${i.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("") : `<p style="color:var(--text-muted);padding:20px 0;">Your cart is empty.</p>`;
+
+      document.getElementById("sumSub").textContent = `₹${subtotal}`;
+      document.getElementById("sumDisc").textContent = `-₹${discount}`;
+      document.getElementById("sumDel").textContent = delivery === 0 ? "FREE" : `₹${delivery}`;
+      document.getElementById("sumGst").textContent = `₹${gst}`;
+      document.getElementById("sumTot").textContent = `₹${total}`;
+    }
+
+    function modQty(id, d) {
+      const item = cart.find(c => c.id === id);
+      if (!item) return;
+      item.qty += d;
+      if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+      saveData("mp_cart", cart);
+      updateTopBadges();
+      renderCart();
+    }
+
+    function selectPayMode(mode) {
+      selectedPayMode = mode;
+      document.querySelectorAll(".pay-box").forEach(b => b.classList.remove("selected"));
+      document.getElementById(`pb-${mode}`).classList.add("selected");
+    }
+
+    function renderCheckout() {
+      const { lines, total } = getCartTotals();
+      if (!lines.length) return switchView("cart");
+      document.getElementById("chkList").innerHTML = lines.map(i => `
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+          <span>${esc(i.name)} (x${i.qty})</span><strong>₹${i.price * i.qty}</strong>
+        </div>
+      `).join("");
+      document.getElementById("chkFinalTotal").textContent = `₹${total.toLocaleString("en-IN")}`;
+
+      const cust = customers.find(c => c.id === activeCustomerId);
+      if (cust) {
+        if (!document.getElementById("cName").value) document.getElementById("cName").value = cust.name;
+        if (!document.getElementById("cPhone").value) document.getElementById("cPhone").value = cust.phone;
+      }
+    }
+
+    function openUpiIntent() {
+      const { total } = getCartTotals();
+      window.location.href = `upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=VEYRA&am=${total}&cu=INR`;
+    }
+
+    function executeCheckout() {
+      const name = document.getElementById("cName").value.trim();
+      const phone = document.getElementById("cPhone").value.trim();
+      const city = document.getElementById("cCity").value.trim();
+      const pin = document.getElementById("cPin").value.trim();
+      const addr = document.getElementById("cAddr").value.trim();
+      if (!name || !phone || !city || !pin || !addr) return toast("Fill complete shipping address!");
+
+      const { total } = getCartTotals();
+
+      // If Razorpay is selected AND Key ID is configured in Admin Settings, open live Razorpay popup
+      if (selectedPayMode === "Razorpay" && settings.razorpayKey && window.Razorpay) {
+        const rzp = new Razorpay({
+          key: settings.razorpayKey,
+          amount: total * 100,
+          currency: "INR",
+          name: "VEYRA Marketplace",
+          description: "Marketplace Order Payment",
+          prefill: { name, contact: phone },
+          handler: function (response) {
+            finalizeOrderRecord(name, phone, `${addr}, ${city} - ${pin}`, `Razorpay (${response.razorpay_payment_id})`, "Paid");
+          }
+        });
+        rzp.open();
+        return;
+      }
+
+      const payStatus = selectedPayMode === "COD" ? "Pending (COD)" : "Paid";
+      finalizeOrderRecord(name, phone, `${addr}, ${city} - ${pin}`, selectedPayMode, payStatus);
+    }
+
+    function finalizeOrderRecord(name, phone, fullAddr, payLabel, payStatus) {
+      const { lines, subtotal, discount, gst, delivery, total } = getCartTotals();
+      const commRate = settings.commissionPercent / 100;
+      let adminCommTotal = 0;
+
+      const orderItems = lines.map(item => {
+        const gross = item.price * item.qty;
+        const comm = Math.round(gross * commRate);
+        const sellerNet = gross - comm;
+        adminCommTotal += comm;
+
+        const prodRef = products.find(p => p.id === item.id);
+        if (prodRef) prodRef.stock = Math.max(0, prodRef.stock - item.qty);
+
+        return {
+          productId: item.id,
+          sellerId: item.sellerId,
+          sellerName: item.sellerName,
+          name: item.name,
+          price: item.price,
+          qty: item.qty,
+          commissionAmt: comm,
+          sellerNetAmt: sellerNet
+        };
+      });
+
+      const orderId = "VYR-2026-" + Math.floor(1000 + Math.random() * 9000);
+      orders.unshift({
+        id: orderId,
+        customerId: activeCustomerId || "GUEST",
+        customerName: name,
+        customerPhone: phone,
+        address: fullAddr,
+        items: orderItems,
+        subtotal,
+        discount,
+        gst,
+        delivery,
+        total,
+        adminCommissionTotal: adminCommTotal,
+        paymentMethod: payLabel,
+        paymentStatus: payStatus,
+        orderStatus: "Order Placed",
+        returnReason: "",
+        createdAt: new Date().toISOString().slice(0, 16).replace("T", " ")
+      });
+
+      saveData("mp_products", products);
+      saveData("mp_orders", orders);
+
+      cart = [];
+      activeCoupon = "";
+      saveData("mp_cart", cart);
+      updateTopBadges();
+
+      toast(`Order ${orderId} Placed!`);
+      document.getElementById("trackCode").value = orderId;
+      switchView("track");
+    }
+
+    /* =====================================================================
+       7. CUSTOMER AUTH, ORDER HISTORY & RETURN/REFUND SYSTEM
+       ===================================================================== */
+    function openCustomerAccount() { switchView("customer"); }
+
+    function toggleCustAuth(tab) {
+      document.getElementById("cLoginTab").classList.toggle("active", tab === "login");
+      document.getElementById("cRegTab").classList.toggle("active", tab === "reg");
+      document.getElementById("cLoginPane").style.display = tab === "login" ? "block" : "none";
+      document.getElementById("cRegPane").style.display = tab === "reg" ? "block" : "none";
+    }
+
+    async function loginCustomer() {
+      const email = document.getElementById("clEmail").value.trim().toLowerCase();
+      const passHash = await sha256(document.getElementById("clPass").value);
+      const user = customers.find(c => c.email.toLowerCase() === email && c.passwordHash === passHash);
+      if (!user) return toast("Invalid customer credentials");
+      activeCustomerId = user.id;
+      localStorage.setItem("mp_cust_session", activeCustomerId);
+      updateTopBadges();
+      toast(`Welcome, ${user.name}`);
+      renderCustomerPortal();
+    }
+
+    async function registerCustomer() {
+      const name = document.getElementById("crName").value.trim();
+      const email = document.getElementById("crEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("crPhone").value.trim();
+      const pass = document.getElementById("crPass").value;
+      if (!name || !email || !phone || pass.length < 4) return toast("Complete all required fields");
+      if (customers.some(c => c.email === email)) return toast("Email already registered");
+      const passwordHash = await sha256(pass);
+      const newCust = { id: "CUST-" + Date.now(), name, email, phone, passwordHash };
+      customers.push(newCust);
+      saveData("mp_customers", customers);
+      activeCustomerId = newCust.id;
+      localStorage.setItem("mp_cust_session", activeCustomerId);
+      updateTopBadges();
+      toast("Account created securely!");
+      renderCustomerPortal();
+    }
+
+    function logoutCustomer() {
+      activeCustomerId = "";
+      localStorage.removeItem("mp_cust_session");
+      updateTopBadges();
+      renderCustomerPortal();
+    }
+
+    function renderCustomerPortal() {
+      const cust = customers.find(c => c.id === activeCustomerId);
+      document.getElementById("custAuthCard").style.display = cust ? "none" : "block";
+      document.getElementById("custDashCard").style.display = cust ? "block" : "none";
+      if (!cust) return;
+
+      document.getElementById("custDashTitle").textContent = `${cust.name} — Orders & Returns`;
+      const myOrds = orders.filter(o => o.customerId === cust.id || o.customerPhone === cust.phone);
+      document.getElementById("custOrdersList").innerHTML = myOrds.length ? myOrds.map(o => `
+        <div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+            <strong>${o.id} (${o.createdAt})</strong>
+            <span class="status-pill st-info">${o.orderStatus}</span>
+          </div>
+          <p style="font-size:13px;margin-bottom:8px;">${o.items.map(i => `${esc(i.name)} x${i.qty}`).join(", ")}</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong>Total: ₹${o.total} &bull; ${o.paymentStatus}</strong>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary btn-sm" onclick="document.getElementById('trackCode').value='${o.id}';switchView('track');">Track</button>
+              ${o.orderStatus !== "Return Requested" && o.orderStatus !== "Refunded" ? `<button class="btn btn-outline btn-sm" onclick="triggerReturn('${o.id}')">Return / Refund</button>` : ""}
+            </div>
+          </div>
+        </div>
+      `).join("") : `<p style="color:var(--text-muted);">No orders placed yet.</p>`;
+    }
+
+    function triggerReturn(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      const reason = prompt("Reason for Return / Refund:");
+      if (!reason) return;
+      o.orderStatus = "Return Requested";
+      o.returnReason = reason;
+      saveData("mp_orders", orders);
+      toast("Return & Refund request submitted");
+      renderCustomerPortal();
+    }
+
+    function runTrack() {
+      const code = document.getElementById("trackCode").value.trim().toUpperCase() || (orders[0] ? orders[0].id : "");
+      if (!document.getElementById("trackCode").value && code) document.getElementById("trackCode").value = code;
+      const o = orders.find(x => x.id.toUpperCase() === code);
+      const box = document.getElementById("trackDetails");
+      if (!o) {
+        box.innerHTML = `<p style="color:var(--danger);">Order ID not found.</p>`;
+        return;
+      }
+      box.innerHTML = `
+        <div style="border:1px solid var(--border);border-radius:12px;padding:16px;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <strong>${o.id}</strong>
+            <span class="status-pill st-approved">${o.orderStatus}</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Delivering to: ${esc(o.customerName)} (${esc(o.address)})</p>
+          <p style="font-size:13px;">Items: ${o.items.map(i => `${esc(i.name)} x${i.qty}`).join(", ")} &bull; <strong>₹${o.total} (${o.paymentStatus})</strong></p>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       8. SELLER DASHBOARD (REGISTRATION, IMAGE UPLOAD, ADD PRODUCT, ORDERS, EARNINGS)
+       ===================================================================== */
+    function toggleSellerAuth(tab) {
+      document.getElementById("sTabLogin").classList.toggle("active", tab === "login");
+      document.getElementById("sTabReg").classList.toggle("active", tab === "reg");
+      document.getElementById("sellerLoginForm").style.display = tab === "login" ? "block" : "none";
+      document.getElementById("sellerRegForm").style.display = tab === "reg" ? "block" : "none";
+    }
+
+    async function loginSeller() {
+      const email = document.getElementById("slEmail").value.trim().toLowerCase();
+      const passHash = await sha256(document.getElementById("slPass").value);
+      const sel = sellers.find(s => s.email.toLowerCase() === email && s.passwordHash === passHash);
+      if (!sel) return toast("Invalid seller email or password");
+      activeSellerId = sel.id;
+      localStorage.setItem("mp_seller_session", activeSellerId);
+      toast(`Logged in as ${sel.storeName}`);
+      renderSellerPortal();
+    }
+
+    async function registerSeller() {
+      const storeName = document.getElementById("srStore").value.trim();
+      const ownerName = document.getElementById("srOwner").value.trim();
+      const email = document.getElementById("srEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("srPhone").value.trim();
+      const upi = document.getElementById("srUpi").value.trim();
+      const gstin = document.getElementById("srGst").value.trim();
+      const pass = document.getElementById("srPass").value;
+
+      if (!storeName || !ownerName || !email || !phone || !upi || pass.length < 4) {
+        return toast("Please fill all required seller registration fields");
+      }
+      if (sellers.some(s => s.email === email)) return toast("Seller email already exists");
+
+      const passwordHash = await sha256(pass);
+      const newSeller = {
+        id: "SEL-" + Date.now(),
+        storeName,
+        ownerName,
+        email,
+        phone,
+        upi,
+        gstin,
+        passwordHash,
+        status: "Pending",
+        joinedAt: new Date().toISOString().slice(0, 10)
+      };
+
+      sellers.push(newSeller);
+      saveData("mp_sellers", sellers);
+      activeSellerId = newSeller.id;
+      localStorage.setItem("mp_seller_session", activeSellerId);
+      toast("Seller registration submitted for Admin Approval!");
+      renderSellerPortal();
+    }
+
+    function logoutSeller() {
+      activeSellerId = "";
+      localStorage.removeItem("mp_seller_session");
+      renderSellerPortal();
+    }
+
+    function switchSellerTab(tab, btn) {
+      document.querySelectorAll("#sellerDashboard .tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      ["add", "myprods", "orders", "earnings"].forEach(t => {
+        document.getElementById(`sPane-${t}`).style.display = t === tab ? "block" : "none";
+      });
+    }
+
+    function renderSellerPortal() {
+      const sel = sellers.find(s => s.id === activeSellerId);
+      document.getElementById("sellerAuthBox").style.display = sel ? "none" : "block";
+      document.getElementById("sellerDashboard").style.display = sel ? "block" : "none";
+      if (!sel) return;
+
+      document.getElementById("sellerHeaderTitle").textContent = `${sel.storeName} — Seller Portal`;
+      const stClass = sel.status === "Approved" ? "st-approved" : (sel.status === "Pending" ? "st-pending" : "st-rejected");
+      document.getElementById("sellerStatusBanner").innerHTML = `
+        Owner: <strong>${esc(sel.ownerName)}</strong> &bull; Account Status: <span class="status-pill ${stClass}">${sel.status}</span>
+        ${sel.status === "Pending" ? " (Admin approval pending before products go live)" : ""}
+      `;
+
+      // Calculate Seller Orders & Earnings
+      const myProducts = products.filter(p => p.sellerId === sel.id);
+      const myOrderItems = [];
+      orders.forEach(o => {
+        o.items.forEach(item => {
+          if (item.sellerId === sel.id) {
+            myOrderItems.push({ orderId: o.id, date: o.createdAt, customer: o.customerName, address: o.address, status: o.orderStatus, payStatus: o.paymentStatus, ...item });
+          }
+        });
+      });
+
+      const grossSales = myOrderItems.reduce((s, i) => s + i.price * i.qty, 0);
+      const commDeducted = myOrderItems.reduce((s, i) => s + (i.commissionAmt || 0), 0);
+      const netEarnings = myOrderItems.reduce((s, i) => s + (i.sellerNetAmt || (i.price * i.qty)), 0);
+
+      document.getElementById("sellerKpis").innerHTML = `
+        <div class="kpi-card"><span>Net Seller Earnings</span><h3 style="color:var(--success);">₹${netEarnings.toLocaleString("en-IN")}</h3></div>
+        <div class="kpi-card"><span>Gross Product Sales</span><h3>₹${grossSales.toLocaleString("en-IN")}</h3></div>
+        <div class="kpi-card"><span>Platform Fee (${settings.commissionPercent}%)</span><h3>₹${commDeducted.toLocaleString("en-IN")}</h3></div>
+        <div class="kpi-card"><span>Listed Products</span><h3>${myProducts.length}</h3></div>
+      `;
+
+      // 1. Add Product & Upload Images Pane
+      document.getElementById("sPane-add").innerHTML = `
+        <div class="card">
+          <h3 style="margin-bottom:12px;">Add New Product &amp; Upload Studio Images</h3>
+          <div class="form-grid">
+            <div class="field"><label>Product Title *</label><input type="text" id="spName" placeholder="e.g. Minimal Leather Sneakers" /></div>
+            <div class="field"><label>Category</label>
+              <select id="spCat"><option>Electronics</option><option>Fashion</option><option>Shoes</option><option>Accessories</option><option>Digital</option></select>
+            </div>
+            <div class="field"><label>Selling Price (₹) *</label><input type="number" id="spPrice" placeholder="999" /></div>
+            <div class="field"><label>MRP (₹) *</label><input type="number" id="spMrp" placeholder="1999" /></div>
+            <div class="field"><label>Inventory Stock *</label><input type="number" id="spStock" value="15" /></div>
+            <div class="field"><label>Homepage Section</label>
+              <select id="spTag"><option value="New Arrival">New Arrival</option><option value="Trending">Trending</option><option value="Best Seller">Best Seller</option><option value="Special Offer">Special Offer</option></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Upload Product Images (Gallery / Camera — Auto-Compressed)</label>
+            <div class="upload-dropzone" onclick="document.getElementById('spFileIn').click()">
+              <strong>📸 Tap to Upload Product Photos</strong>
+              <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">Supports JPG, PNG, WEBP (Multiple angles allowed)</p>
+              <input type="file" id="spFileIn" accept="image/*" multiple style="display:none;" onchange="handleSellerImageUpload(event)" />
+            </div>
+            <div class="upload-preview-row" id="spImgPreview"></div>
+          </div>
+
+          <div class="field"><label>Or Paste Direct Image URL (Optional)</label><input type="text" id="spImgUrl" placeholder="https://..." /></div>
+          <div class="field"><label>Product Description &amp; Specs *</label><textarea id="spDesc" rows="2" placeholder="Material, warranty, sizing, key features..."></textarea></div>
+
+          <button class="btn btn-accent" onclick="submitSellerProduct()">Submit Product for Approval</button>
+        </div>
+      `;
+      renderUploadedPreviews();
+
+      // 2. My Products Pane
+      document.getElementById("sPane-myprods").innerHTML = `
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Image</th><th>Product</th><th>Price</th><th>Stock</th><th>Approval Status</th><th>Action</th></tr></thead>
+            <tbody>
+              ${myProducts.map(p => {
+                const badge = p.status === "Approved" ? "st-approved" : (p.status === "Pending" ? "st-pending" : "st-rejected");
+                return `
+                  <tr>
+                    <td><div style="width:44px;height:44px;">${renderProductVisual(p)}</div></td>
+                    <td><strong>${esc(p.name)}</strong><br/><small style="color:var(--text-muted);">${esc(p.category)}</small></td>
+                    <td>₹${p.price}</td>
+                    <td>${p.stock}</td>
+                    <td><span class="status-pill ${badge}">${p.status}</span></td>
+                    <td><button class="btn btn-danger btn-sm" onclick="deleteSellerProduct(${p.id})">Delete</button></td>
+                  </tr>
+                `;
+              }).join("") || `<tr><td colspan="6" style="color:var(--text-muted);">No products added yet.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // 3. Manage Orders Pane
+      document.getElementById("sPane-orders").innerHTML = `
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Order ID</th><th>Product</th><th>Customer</th><th>Your Payout</th><th>Fulfillment Status</th></tr></thead>
+            <tbody>
+              ${myOrderItems.map(item => `
+                <tr>
+                  <td><strong>${item.orderId}</strong><br/><small style="color:var(--text-muted);">${item.date}</small></td>
+                  <td>${esc(item.name)} (x${item.qty})</td>
+                  <td>${esc(item.customer)}<br/><small style="color:var(--text-muted);">${esc(item.address)}</small></td>
+                  <td><strong style="color:var(--success);">₹${item.sellerNetAmt}</strong></td>
+                  <td>
+                    <select onchange="sellerUpdateOrder('${item.orderId}', this.value)" style="padding:5px;border-radius:6px;border:1px solid var(--border);">
+                      ${["Order Placed", "Confirmed", "Shipped", "Out for Delivery", "Delivered"].map(st => `<option ${item.status === st ? 'selected' : ''}>${st}</option>`).join("")}
+                    </select>
+                  </td>
+                </tr>
+              `).join("") || `<tr><td colspan="5" style="color:var(--text-muted);">No customer orders for your store yet.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // 4. Earnings Breakdown Pane
+      document.getElementById("sPane-earnings").innerHTML = `
+        <div class="card">
+          <h3 style="margin-bottom:8px;">Payout &amp; Commission Ledger</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Payout UPI / Account: <strong>${esc(sel.upi)}</strong> &bull; Current Marketplace Commission: <strong>${settings.commissionPercent}%</strong></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Order ID</th><th>Item</th><th>Gross Sale</th><th>Commission</th><th>Net Earning</th><th>Payment</th></tr></thead>
+              <tbody>
+                ${myOrderItems.map(i => `
+                  <tr>
+                    <td>${i.orderId}</td>
+                    <td>${esc(i.name)} (x${i.qty})</td>
+                    <td>₹${i.price * i.qty}</td>
+                    <td style="color:var(--danger);">-₹${i.commissionAmt}</td>
+                    <td style="color:var(--success);font-weight:700;">₹${i.sellerNetAmt}</td>
+                    <td>${i.payStatus}</td>
+                  </tr>
+                `).join("") || `<tr><td colspan="6" style="color:var(--text-muted);">No transactions yet.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSellerImageUpload(event) {
+      const files = Array.from(event.target.files || []);
+      files.slice(0, 4).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxDim = 600;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.8);
+            uploadedProductImages.push(compressedDataUrl);
+            renderUploadedPreviews();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderUploadedPreviews() {
+      const row = document.getElementById("spImgPreview");
+      if (!row) return;
+      row.innerHTML = uploadedProductImages.map((src, idx) => `
+        <div class="upload-thumb">
+          <img src="${src}" />
+          <button type="button" onclick="uploadedProductImages.splice(${idx},1);renderUploadedPreviews();" style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,0.7);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;">×</button>
+        </div>
+      `).join("");
+    }
+
+    function submitSellerProduct() {
+      const sel = sellers.find(s => s.id === activeSellerId);
+      if (!sel) return;
+      const name = document.getElementById("spName").value.trim();
+      const category = document.getElementById("spCat").value;
+      const price = parseFloat(document.getElementById("spPrice").value);
+      const mrp = parseFloat(document.getElementById("spMrp").value) || price;
+      const stock = parseInt(document.getElementById("spStock").value, 10) || 1;
+      const tag = document.getElementById("spTag").value;
+      const urlImg = document.getElementById("spImgUrl").value.trim();
+      const description = document.getElementById("spDesc").value.trim() || "Verified seller listing.";
+
+      if (!name || !price) return toast("Product title and price are required");
+
+      const finalImages = [...uploadedProductImages];
+      if (urlImg) finalImages.unshift(urlImg);
+
+      products.unshift({
+        id: Date.now(),
+        sellerId: sel.id,
+        sellerName: sel.storeName,
+        name,
+        category,
+        price,
+        mrp,
+        stock,
+        tag,
+        status: "Pending", // Requires Admin Approval before appearing to buyers
+        images: finalImages,
+        art: "earbuds",
+        description
+      });
+
+      uploadedProductImages = [];
+      saveData("mp_products", products);
+      toast("Product submitted! Waiting for Admin Approval.");
+      renderSellerPortal();
+    }
+
+    function deleteSellerProduct(id) {
+      products = products.filter(p => p.id !== id);
+      saveData("mp_products", products);
+      renderSellerPortal();
+    }
+
+    function sellerUpdateOrder(orderId, status) {
+      const o = orders.find(x => x.id === orderId);
+      if (o) {
+        o.orderStatus = status;
+        saveData("mp_orders", orders);
+        toast(`Order ${orderId} updated to ${status}`);
+      }
+    }
+
+    /* =====================================================================
+       9. ADMIN DASHBOARD (APPROVE SELLERS, APPROVE PRODUCTS, COMMISSION, ANALYTICS, CLOUD DB)
+       ===================================================================== */
+    async function unlockAdmin() {
+      const pinHash = await sha256(document.getElementById("admPinIn").value.trim());
+      if (pinHash !== settings.adminPinHash) return toast("Incorrect Admin PIN!");
+      adminUnlocked = true;
+      renderAdmin();
+    }
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll("#adminPanel .tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      ["sellers", "products", "commission", "analytics", "customers", "backend"].forEach(t => {
+        document.getElementById(`aPane-${t}`).style.display = t === tab ? "block" : "none";
+      });
+    }
+
+    function renderAdmin() {
+      document.getElementById("adminLock").style.display = adminUnlocked ? "none" : "block";
+      document.getElementById("adminPanel").style.display = adminUnlocked ? "block" : "none";
+      if (!adminUnlocked) return;
+
+      const totalGMV = orders.reduce((s, o) => s + o.total, 0);
+      const totalCommission = orders.reduce((s, o) => s + (o.adminCommissionTotal || 0), 0);
+      const pendingSellers = sellers.filter(s => s.status === "Pending").length;
+      const pendingProds = products.filter(p => p.status === "Pending").length;
+
+      document.getElementById("adminKpis").innerHTML = `
+        <div class="kpi-card"><span>Total Marketplace GMV</span><h3>₹${totalGMV.toLocaleString("en-IN")}</h3></div>
+        <div class="kpi-card"><span>Admin Commission Earned</span><h3 style="color:var(--success);">₹${totalCommission.toLocaleString("en-IN")}</h3></div>
+        <div class="kpi-card"><span>Sellers (${pendingSellers} Pending)</span><h3>${sellers.length}</h3></div>
+        <div class="kpi-card"><span>Products (${pendingProds} Pending)</span><h3>${products.length}</h3></div>
+      `;
+
+      // 1. Approve Sellers
+      document.getElementById("aPane-sellers").innerHTML = `
+        <div class="card table-wrap">
+          <h3 style="margin-bottom:10px;">Seller Registration Approvals</h3>
+          <table>
+            <thead><tr><th>Store Name</th><th>Owner &amp; Contact</th><th>Payout UPI / GST</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${sellers.map(s => {
+                const cls = s.status === "Approved" ? "st-approved" : (s.status === "Pending" ? "st-pending" : "st-rejected");
+                return `
+                  <tr>
+                    <td><strong>${esc(s.storeName)}</strong><br/><small style="color:var(--text-muted);">Joined: ${s.joinedAt}</small></td>
+                    <td>${esc(s.ownerName)}<br/><small>${esc(s.email)} &bull; ${esc(s.phone)}</small></td>
+                    <td>${esc(s.upi)}<br/><small>${esc(s.gstin || "No GSTIN")}</small></td>
+                    <td><span class="status-pill ${cls}">${s.status}</span></td>
+                    <td>
+                      <button class="btn btn-success btn-sm" onclick="setSellerStatus('${s.id}', 'Approved')">Approve</button>
+                      <button class="btn btn-danger btn-sm" onclick="setSellerStatus('${s.id}', 'Suspended')">Suspend</button>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // 2. Approve Products
+      document.getElementById("aPane-products").innerHTML = `
+        <div class="card table-wrap">
+          <h3 style="margin-bottom:10px;">Product Quality Moderation Queue</h3>
+          <table>
+            <thead><tr><th>Preview</th><th>Product &amp; Seller</th><th>Price</th><th>Status</th><th>Decision</th></tr></thead>
+            <tbody>
+              ${products.map(p => {
+                const cls = p.status === "Approved" ? "st-approved" : (p.status === "Pending" ? "st-pending" : "st-rejected");
+                return `
+                  <tr>
+                    <td><div style="width:46px;height:46px;">${renderProductVisual(p)}</div></td>
+                    <td><strong>${esc(p.name)}</strong><br/><small style="color:var(--accent);">Seller: ${esc(p.sellerName)}</small></td>
+                    <td>₹${p.price} <small style="color:var(--text-muted);text-decoration:line-through;">₹${p.mrp}</small></td>
+                    <td><span class="status-pill ${cls}">${p.status}</span></td>
+                    <td>
+                      <button class="btn btn-success btn-sm" onclick="setProductStatus(${p.id}, 'Approved')">Approve</button>
+                      <button class="btn btn-danger btn-sm" onclick="setProductStatus(${p.id}, 'Rejected')">Reject</button>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // 3. Manage Commission & Razorpay
+      document.getElementById("aPane-commission").innerHTML = `
+        <div class="card">
+          <h3 style="margin-bottom:12px;">Platform Commission, Tax &amp; Payment Gateway</h3>
+          <div class="form-grid">
+            <div class="field"><label>Marketplace Commission (%)</label><input type="number" id="admCommPct" value="${settings.commissionPercent}" /></div>
+            <div class="field"><label>GST Rate (%)</label><input type="number" id="admGstPct" value="${settings.gstPercent}" /></div>
+            <div class="field"><label>Platform UPI ID</label><input type="text" id="admUpiId" value="${esc(settings.upiId)}" /></div>
+            <div class="field"><label>Razorpay Live/Test Key ID</label><input type="text" id="admRzpKey" value="${esc(settings.razorpayKey)}" placeholder="rzp_test_..." /></div>
+            <div class="field"><label>Change Admin PIN (Leave blank to keep)</label><input type="password" id="admNewPin" placeholder="New 4-digit PIN" /></div>
+          </div>
+          <button class="btn btn-primary" onclick="saveAdminSettings()">Save Marketplace Rules</button>
+        </div>
+      `;
+
+      // 4. Sales Analytics
+      const catRev = {};
+      orders.forEach(o => o.items.forEach(i => {
+        const pr = products.find(x => x.id === i.productId);
+        const cat = pr ? pr.category : "Marketplace";
+        catRev[cat] = (catRev[cat] || 0) + (i.price * i.qty);
+      }));
+      const maxR = Math.max(1, ...Object.values(catRev));
+
+      document.getElementById("aPane-analytics").innerHTML = `
+        <div class="card">
+          <h3 style="margin-bottom:12px;">Category Sales Analytics</h3>
+          ${Object.entries(catRev).map(([cat, amt]) => `
+            <div style="margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+                <strong>${cat}</strong><span>₹${amt.toLocaleString("en-IN")}</span>
+              </div>
+              <div style="height:10px;background:var(--bg-secondary);border-radius:999px;overflow:hidden;">
+                <div style="height:100%;width:${Math.round((amt / maxR) * 100)}%;background:var(--accent);"></div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      // 5. Manage Customers & Orders
+      document.getElementById("aPane-customers").innerHTML = `
+        <div class="card table-wrap" style="margin-bottom:16px;">
+          <h3 style="margin-bottom:10px;">Registered Customers (${customers.length})</h3>
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th></tr></thead>
+            <tbody>
+              ${customers.map(c => `<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td>${orders.filter(o => o.customerId === c.id || o.customerPhone === c.phone).length}</td></tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card table-wrap">
+          <h3 style="margin-bottom:10px;">All Marketplace Orders &amp; Refunds</h3>
+          <table>
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Admin Comm.</th><th>Status</th></tr></thead>
+            <tbody>
+              ${orders.map(o => `
+                <tr>
+                  <td><strong>${o.id}</strong></td>
+                  <td>${esc(o.customerName)}</td>
+                  <td>₹${o.total} (${o.paymentStatus})</td>
+                  <td style="color:var(--success);font-weight:700;">₹${o.adminCommissionTotal || 0}</td>
+                  <td>
+                    <select onchange="adminSetOrderStatus('${o.id}', this.value)" style="padding:5px;border-radius:6px;border:1px solid var(--border);">
+                      ${["Order Placed", "Confirmed", "Shipped", "Delivered", "Return Requested", "Refunded"].map(st => `<option ${o.orderStatus === st ? 'selected' : ''}>${st}</option>`).join("")}
+                    </select>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // 6. Real Cloud Backend Connector (Firebase)
+      document.getElementById("aPane-backend").innerHTML = `
+        <div class="card">
+          <h3 style="margin-bottom:8px;">☁️ Connect Real Cloud Database (Firebase Firestore — Free Tier)</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+            Abhi store aapke device ke browser database mein chal raha hai. Ise real multi-user cloud database se jodne ke liye:
+            <br/>1. <strong>console.firebase.google.com</strong> par free project banayein &rarr; Web App add karein &rarr; <strong>Firestore Database</strong> enable karein.
+            <br/>2. Wahan se mila <code>firebaseConfig</code> JSON niche paste karke <strong>Connect Cloud Database</strong> dabayein.
+          </p>
+          <div class="field">
+            <label>Paste Firebase Config JSON</label>
+            <textarea id="fbConfigJson" rows="5" placeholder='{"apiKey":"AIza...","authDomain":"your-app.firebaseapp.com","projectId":"your-app","storageBucket":"your-app.appspot.com","messagingSenderId":"123","appId":"1:123:web:abc"}'>${settings.firebaseConfig ? JSON.stringify(settings.firebaseConfig, null, 2) : ""}</textarea>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-accent" onclick="saveFirebaseConfig()">Connect Cloud Database</button>
+            <button class="btn btn-outline" onclick="settings.firebaseConfig=null;saveData('mp_settings',settings);toast('Switched to Local Mode');renderAdmin();">Disconnect Cloud</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setSellerStatus(id, status) {
+      const s = sellers.find(x => x.id === id);
+      if (s) {
+        s.status = status;
+        saveData("mp_sellers", sellers);
+        toast(`Seller ${s.storeName} is now ${status}`);
+        renderAdmin();
+      }
+    }
+
+    function setProductStatus(id, status) {
+      const p = products.find(x => x.id === id);
+      if (p) {
+        p.status = status;
+        saveData("mp_products", products);
+        toast(`Product marked ${status}`);
+        renderAdmin();
+      }
+    }
+
+    async function saveAdminSettings() {
+      settings.commissionPercent = parseFloat(document.getElementById("admCommPct").value) || 0;
+      settings.gstPercent = parseFloat(document.getElementById("admGstPct").value) || 0;
+      settings.upiId = document.getElementById("admUpiId").value.trim() || "veyra@upi";
+      settings.razorpayKey = document.getElementById("admRzpKey").value.trim();
+      const newPin = document.getElementById("admNewPin").value.trim();
+      if (newPin) settings.adminPinHash = await sha256(newPin);
+      saveData("mp_settings", settings);
+      toast("Marketplace settings saved!");
+      renderAdmin();
+    }
+
+    function adminSetOrderStatus(id, st) {
+      const o = orders.find(x => x.id === id);
+      if (o) {
+        o.orderStatus = st;
+        if (st === "Refunded") o.paymentStatus = "Refunded";
+        saveData("mp_orders", orders);
+        toast(`Order ${id} updated to ${st}`);
+      }
+    }
+
+    function saveFirebaseConfig() {
+      try {
+        const raw = document.getElementById("fbConfigJson").value.trim();
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) return toast("Invalid Firebase JSON");
+        settings.firebaseConfig = parsed;
+        saveData("mp_settings", settings);
+        initFirebaseCloud();
+        toast("Firebase Cloud Config saved! Reloading sync...");
+      } catch (e) {
+        toast("Please paste valid JSON format");
+      }
+    }
+
+    /* =====================================================================
+       10. TIMER & INITIALIZATION
+       ===================================================================== */
+    let sec = 4 * 3600 + 55 * 60 + 18;
+    setInterval(() => {
+      if (sec > 0) sec--;
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      const el = document.getElementById("heroTimer");
+      if (el) el.textContent = `${h}:${m}:${s}`;
+    }, 1000);
+
+    initFirebaseCloud();
+    updateTopBadges();
+    renderHomepage();
+  </script>
+</body>
+</html>
